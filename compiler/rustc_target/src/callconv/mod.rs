@@ -28,6 +28,7 @@ mod riscv;
 mod s390x;
 mod sparc;
 mod sparc64;
+mod tachyum;
 mod wasm;
 mod x86;
 mod x86_64;
@@ -690,6 +691,7 @@ impl<'a, Ty> FnAbi<'a, Ty> {
             Arch::Msp430 => msp430::compute_abi_info(cx, self),
             Arch::Sparc => sparc::compute_abi_info(cx, self),
             Arch::Sparc64 => sparc64::compute_abi_info(cx, self),
+            Arch::Tachyum => tachyum::compute_abi_info(cx, self),
             Arch::Nvptx64 => {
                 if abi == ExternAbi::PtxKernel || abi == ExternAbi::GpuKernel {
                     nvptx64::compute_ptx_kernel_abi_info(cx, self)

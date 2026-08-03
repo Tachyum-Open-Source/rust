@@ -1186,6 +1186,11 @@ pub(super) fn emit_va_arg<'ll, 'tcx>(
             // Clang uses the LLVM implementation for these architectures.
             bx.va_arg(addr.immediate(), bx.cx.layout_of(target_ty).llvm_type(bx.cx))
         }
+        Arch::Tachyum => {
+            // v1 bring-up: defer the custom Tachyum va_arg ABI and fall back to
+            // the LLVM `va_arg` instruction lowered by the backend.
+            bx.va_arg(addr.immediate(), bx.cx.layout_of(target_ty).llvm_type(bx.cx))
+        }
         Arch::Other(_) => {
             // For custom targets, use the LLVM va_arg instruction as a fallback.
             bx.va_arg(addr.immediate(), bx.cx.layout_of(target_ty).llvm_type(bx.cx))

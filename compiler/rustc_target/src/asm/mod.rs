@@ -192,6 +192,7 @@ mod riscv;
 mod s390x;
 mod sparc;
 mod spirv;
+mod tachyum;
 mod wasm;
 mod x86;
 
@@ -211,6 +212,7 @@ pub use riscv::{RiscVInlineAsmReg, RiscVInlineAsmRegClass};
 pub use s390x::{S390xInlineAsmReg, S390xInlineAsmRegClass};
 pub use sparc::{SparcInlineAsmReg, SparcInlineAsmRegClass};
 pub use spirv::{SpirVInlineAsmReg, SpirVInlineAsmRegClass};
+pub use tachyum::{TachyumInlineAsmReg, TachyumInlineAsmRegClass};
 pub use wasm::{WasmInlineAsmReg, WasmInlineAsmRegClass};
 pub use x86::{X86InlineAsmReg, X86InlineAsmRegClass};
 
@@ -242,6 +244,7 @@ pub enum InlineAsmArch {
     Msp430,
     M68k,
     CSKY,
+    Tachyum,
 }
 
 impl InlineAsmArch {
@@ -273,6 +276,7 @@ impl InlineAsmArch {
             Arch::Msp430 => Some(Self::Msp430),
             Arch::M68k => Some(Self::M68k),
             Arch::CSky => Some(Self::CSKY),
+            Arch::Tachyum => Some(Self::Tachyum),
             Arch::AmdGpu | Arch::Xtensa | Arch::Other(_) => None,
         }
     }
@@ -299,6 +303,7 @@ pub enum InlineAsmReg {
     Msp430(Msp430InlineAsmReg),
     M68k(M68kInlineAsmReg),
     CSKY(CSKYInlineAsmReg),
+    Tachyum(TachyumInlineAsmReg),
     // Placeholder for invalid register constraints for the current target
     Err,
 }
@@ -321,6 +326,7 @@ impl InlineAsmReg {
             Self::Msp430(r) => r.name(),
             Self::M68k(r) => r.name(),
             Self::CSKY(r) => r.name(),
+            Self::Tachyum(r) => r.name(),
             Self::Err => "<reg>",
         }
     }
@@ -342,6 +348,7 @@ impl InlineAsmReg {
             Self::Msp430(r) => InlineAsmRegClass::Msp430(r.reg_class()),
             Self::M68k(r) => InlineAsmRegClass::M68k(r.reg_class()),
             Self::CSKY(r) => InlineAsmRegClass::CSKY(r.reg_class()),
+            Self::Tachyum(r) => InlineAsmRegClass::Tachyum(r.reg_class()),
             Self::Err => InlineAsmRegClass::Err,
         }
     }
@@ -383,6 +390,7 @@ impl InlineAsmReg {
             InlineAsmArch::Msp430 => Self::Msp430(Msp430InlineAsmReg::parse(name)?),
             InlineAsmArch::M68k => Self::M68k(M68kInlineAsmReg::parse(name)?),
             InlineAsmArch::CSKY => Self::CSKY(CSKYInlineAsmReg::parse(name)?),
+            InlineAsmArch::Tachyum => Self::Tachyum(TachyumInlineAsmReg::parse(name)?),
         })
     }
 
@@ -412,6 +420,7 @@ impl InlineAsmReg {
             Self::Msp430(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::M68k(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::CSKY(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
+            Self::Tachyum(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::Err => unreachable!(),
         }
     }
@@ -440,6 +449,7 @@ impl InlineAsmReg {
             Self::Msp430(r) => r.emit(out, arch, modifier),
             Self::M68k(r) => r.emit(out, arch, modifier),
             Self::CSKY(r) => r.emit(out, arch, modifier),
+            Self::Tachyum(r) => r.emit(out, arch, modifier),
             Self::Err => unreachable!("Use of InlineAsmReg::Err"),
         }
     }
@@ -461,6 +471,7 @@ impl InlineAsmReg {
             Self::Msp430(_) => cb(self),
             Self::M68k(_) => cb(self),
             Self::CSKY(_) => cb(self),
+            Self::Tachyum(_) => cb(self),
             Self::Err => unreachable!("Use of InlineAsmReg::Err"),
         }
     }
@@ -487,6 +498,7 @@ pub enum InlineAsmRegClass {
     Msp430(Msp430InlineAsmRegClass),
     M68k(M68kInlineAsmRegClass),
     CSKY(CSKYInlineAsmRegClass),
+    Tachyum(TachyumInlineAsmRegClass),
     // Placeholder for invalid register constraints for the current target
     Err,
 }
@@ -512,6 +524,7 @@ impl InlineAsmRegClass {
             Self::Msp430(r) => r.name(),
             Self::M68k(r) => r.name(),
             Self::CSKY(r) => r.name(),
+            Self::Tachyum(r) => r.name(),
             Self::Err => rustc_span::sym::reg,
         }
     }
@@ -539,6 +552,7 @@ impl InlineAsmRegClass {
             Self::Msp430(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Msp430),
             Self::M68k(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::M68k),
             Self::CSKY(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::CSKY),
+            Self::Tachyum(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Tachyum),
             Self::Err => unreachable!("Use of InlineAsmRegClass::Err"),
         }
     }
@@ -569,6 +583,7 @@ impl InlineAsmRegClass {
             Self::Msp430(r) => r.suggest_modifier(arch, ty),
             Self::M68k(r) => r.suggest_modifier(arch, ty),
             Self::CSKY(r) => r.suggest_modifier(arch, ty),
+            Self::Tachyum(r) => r.suggest_modifier(arch, ty),
             Self::Err => unreachable!("Use of InlineAsmRegClass::Err"),
         }
     }
@@ -599,6 +614,7 @@ impl InlineAsmRegClass {
             Self::Msp430(r) => r.default_modifier(arch),
             Self::M68k(r) => r.default_modifier(arch),
             Self::CSKY(r) => r.default_modifier(arch),
+            Self::Tachyum(r) => r.default_modifier(arch),
             Self::Err => unreachable!("Use of InlineAsmRegClass::Err"),
         }
     }
@@ -632,6 +648,7 @@ impl InlineAsmRegClass {
             Self::Msp430(r) => r.supported_types(arch),
             Self::M68k(r) => r.supported_types(arch),
             Self::CSKY(r) => r.supported_types(arch),
+            Self::Tachyum(r) => r.supported_types(arch),
             Self::Err => unreachable!("Use of InlineAsmRegClass::Err"),
         }
     }
@@ -672,6 +689,7 @@ impl InlineAsmRegClass {
             InlineAsmArch::Msp430 => Self::Msp430(Msp430InlineAsmRegClass::parse(name)?),
             InlineAsmArch::M68k => Self::M68k(M68kInlineAsmRegClass::parse(name)?),
             InlineAsmArch::CSKY => Self::CSKY(CSKYInlineAsmRegClass::parse(name)?),
+            InlineAsmArch::Tachyum => Self::Tachyum(TachyumInlineAsmRegClass::parse(name)?),
         })
     }
 
@@ -697,6 +715,7 @@ impl InlineAsmRegClass {
             Self::Msp430(r) => r.valid_modifiers(arch),
             Self::M68k(r) => r.valid_modifiers(arch),
             Self::CSKY(r) => r.valid_modifiers(arch),
+            Self::Tachyum(r) => r.valid_modifiers(arch),
             Self::Err => unreachable!("Use of InlineAsmRegClass::Err"),
         }
     }
@@ -866,6 +885,11 @@ pub fn allocatable_registers(
         InlineAsmArch::LoongArch32 | InlineAsmArch::LoongArch64 => {
             let mut map = loongarch::regclass_map();
             loongarch::fill_reg_map(arch, reloc_model, target_features, target, &mut map);
+            map
+        }
+        InlineAsmArch::Tachyum => {
+            let mut map = tachyum::regclass_map();
+            tachyum::fill_reg_map(arch, reloc_model, target_features, target, &mut map);
             map
         }
         InlineAsmArch::Mips | InlineAsmArch::Mips64 => {

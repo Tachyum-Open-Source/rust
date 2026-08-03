@@ -37,6 +37,8 @@ pub struct Finder {
 /// when the newly-bumped stage 0 compiler now knows about the formerly-missing targets.
 const STAGE0_MISSING_TARGETS: &[&str] = &[
     // just a dummy comment so the list doesn't get onelined
+    // Tachyum port: in-tree target not yet present in the stage0 compiler.
+    "tachyum-unknown-linux-gnu",
     "x86_64-unknown-linux-gnuasan",
     "thumbv7a-none-eabi",
     "thumbv7a-none-eabihf",

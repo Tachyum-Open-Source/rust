@@ -91,5 +91,16 @@ codegen-units = 1
 
 # If you want to use a crate with local modifications, you can set a path or git dependency here.
 # For git dependencies, also add your source to ALLOWED_SOURCES in src/tools/tidy/src/extdeps.rs.
-#[patch.crates-io]
+[patch.crates-io]
+object = { path = "src/vendor/object" }
+# rustc's own dep graph compiles libc/linux-raw-sys/rustix for the HOST, so a
+# host=tachyum rustc (Yocto class-target build) needs their Tachyum ports --
+# previously wired only for app builds via src/vendor/app-patch.toml. All three
+# are cfg(target_arch="tachyum")-gated, so the x86 host build is unaffected.
+# (`cc` is also Tachyum-patched but intentionally NOT wired here: the compiler +
+# std graph has no cc-rs consumer, so a `cc` path patch is reported "not used".
+# Wire it only if a cc-using tool is ever built for host=tachyum.)
+libc          = { path = "src/vendor/libc" }
+linux-raw-sys = { path = "src/vendor/linux-raw-sys" }
+rustix        = { path = "src/vendor/rustix" }
 

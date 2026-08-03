@@ -63,6 +63,30 @@ crate::cfg_select! {
             vr_offs: i32,
         }
     }
+    target_arch = "tachyum" => {
+        /// Tachyum ABI implementation of a `va_list`.
+        ///
+        /// Tachyum uses the AArch64/AAPCS-style 5-field `va_list` (`struct __va_list`):
+        /// clang reports `AArch64ABIBuiltinVaList` (matching both clang and the cross
+        /// gcc), and the LLVM backend's `LowerVASTART` / `LowerVAARG` populate and walk
+        /// these exact fields — `__stack`@0, `__gr_top`@8, `__vr_top`@16, `__gr_offs`@24,
+        /// `__vr_offs`@28. The offset fields are negative and count up toward 0, so the
+        /// in-register address is `__{gr,vr}_top + offs`. This layout (32 bytes, 8-byte
+        /// aligned) must match what `va_start` writes, or the home struct overflows its
+        /// stack slot. Like AArch64, `va_list` is a struct (not an array), so no
+        /// `#[rustc_pass_indirectly_in_non_rustic_abis]`.
+        ///
+        /// `va_copy` is `memcpy`.
+        #[repr(C)]
+        #[derive(Debug, Clone, Copy)]
+        struct VaListInner {
+            stack: *const c_void,
+            gr_top: *const c_void,
+            vr_top: *const c_void,
+            gr_offs: i32,
+            vr_offs: i32,
+        }
+    }
     all(target_arch = "powerpc", not(target_os = "uefi"), not(windows)) => {
         /// PowerPC ABI implementation of a `va_list`.
         ///

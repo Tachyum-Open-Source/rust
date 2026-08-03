@@ -85,3 +85,6 @@ rustflags = [
 rustc-std-workspace-core = { path = 'rustc-std-workspace-core' }
 rustc-std-workspace-alloc = { path = 'rustc-std-workspace-alloc' }
 rustc-std-workspace-std = { path = 'rustc-std-workspace-std' }
+# Tachyum port: in-tree patched libc with a `tachyum` arch module (added in a
+# later task). See src/vendor/README.md.
+libc = { path = "../src/vendor/libc" }

@@ -89,6 +89,11 @@ const UNWIND_DATA_REG: (i32, i32) = (10, 11); // x10, x11
 #[cfg(any(target_arch = "loongarch32", target_arch = "loongarch64"))]
 const UNWIND_DATA_REG: (i32, i32) = (4, 5); // a0, a1
 
+// Tachyum: EH_RETURN_DATA_REGNO(0/1) = R24, R25 (gcc GP_RETURN=24, LP64 ABI);
+// DWARF register numbering is identity in both the gcc and LLVM backends.
+#[cfg(target_arch = "tachyum")]
+const UNWIND_DATA_REG: (i32, i32) = (24, 25); // R24, R25
+
 // The following code is based on GCC's C and C++ personality routines.  For reference, see:
 // https://github.com/gcc-mirror/gcc/blob/master/libstdc++-v3/libsupc++/eh_personality.cc
 // https://github.com/gcc-mirror/gcc/blob/trunk/libgcc/unwind-c.c

@@ -392,6 +392,10 @@ fn update_target_reliable_float_cfg(sess: &Session, cfg: &mut TargetConfig) {
         (Arch::PowerPC | Arch::PowerPC64, _) if major < 22 => false, // (fixed in llvm22)
         (Arch::Sparc | Arch::Sparc64, _) if major < 22 => false, // (fixed in llvm22)
         (Arch::Wasm32 | Arch::Wasm64, _) if major < 22 => false, // (fixed in llvm22)
+        // Tachyum port: the backend cannot yet select `fp_to_fp16`/`fp16_to_fp`
+        // conversions, so `f16` codegen fails (e.g. core's dec2flt). Mark
+        // unreliable for v1 bring-up; revisit when the backend grows f16 support.
+        (Arch::Tachyum, _) => false,
         // `f16` support only requires that symbols converting to and from `f32` are available. We
         // provide these in `compiler-builtins`, so `f16` should be available on all platforms that
         // do not have other ABI issues or LLVM crashes.
@@ -413,6 +417,9 @@ fn update_target_reliable_float_cfg(sess: &Session, cfg: &mut TargetConfig) {
         (Arch::PowerPC | Arch::PowerPC64, _) => false,
         // ABI unsupported  <https://github.com/llvm/llvm-project/issues/41838>
         (Arch::Sparc, _) => false,
+        // Tachyum port: f128 conversions are not reliably selectable yet either;
+        // disable for v1 bring-up alongside f16 (experimental, unused by std hello-world).
+        (Arch::Tachyum, _) => false,
         // Stack alignment bug <https://github.com/llvm/llvm-project/issues/77401>. NB: tests may
         // not fail if our compiler-builtins is linked. (fixed in llvm21)
         (Arch::X86, _) if major < 21 => false,
