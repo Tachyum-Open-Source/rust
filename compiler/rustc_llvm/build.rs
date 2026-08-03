@@ -24,6 +24,7 @@ const OPTIONAL_COMPONENTS: &[&str] = &[
     "riscv",
     "xtensa",
     "bpf",
+    "tachyum",
 ];
 
 const REQUIRED_COMPONENTS: &[&str] =

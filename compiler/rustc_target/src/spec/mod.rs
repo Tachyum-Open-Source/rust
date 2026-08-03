@@ -1436,6 +1436,7 @@ supported_targets! {
     ("x86_64-unknown-linux-gnux32", x86_64_unknown_linux_gnux32),
     ("i686-unknown-linux-gnu", i686_unknown_linux_gnu),
     ("i586-unknown-linux-gnu", i586_unknown_linux_gnu),
+    ("tachyum-unknown-linux-gnu", tachyum_unknown_linux_gnu),
     ("loongarch64-unknown-linux-gnu", loongarch64_unknown_linux_gnu),
     ("loongarch64-unknown-linux-musl", loongarch64_unknown_linux_musl),
     ("m68k-unknown-linux-gnu", m68k_unknown_linux_gnu),
@@ -1893,6 +1894,7 @@ crate::target_spec_enum! {
         Sparc = "sparc",
         Sparc64 = "sparc64",
         SpirV = "spirv",
+        Tachyum = "tachyum",
         Wasm32 = "wasm32",
         Wasm64 = "wasm64",
         X86 = "x86",
@@ -1930,6 +1932,7 @@ impl Arch {
             Self::Sparc => sym::sparc,
             Self::Sparc64 => sym::sparc64,
             Self::SpirV => sym::spirv,
+            Self::Tachyum => sym::tachyum,
             Self::Wasm32 => sym::wasm32,
             Self::Wasm64 => sym::wasm64,
             Self::X86 => sym::x86,
@@ -1952,8 +1955,8 @@ impl Arch {
 
             AArch64 | AmdGpu | Arm | Arm64EC | Avr | CSky | Hexagon | LoongArch32 | LoongArch64
             | M68k | Mips | Mips32r6 | Mips64 | Mips64r6 | Msp430 | Nvptx64 | PowerPC
-            | PowerPC64 | RiscV32 | RiscV64 | S390x | Sparc | Sparc64 | Wasm32 | Wasm64 | X86
-            | X86_64 | Xtensa => true,
+            | PowerPC64 | RiscV32 | RiscV64 | S390x | Sparc | Sparc64 | Tachyum | Wasm32 | Wasm64
+            | X86 | X86_64 | Xtensa => true,
         }
     }
 }
@@ -3479,6 +3482,7 @@ impl Target {
             Arch::LoongArch64 => (Architecture::LoongArch64, None),
             Arch::CSky => (Architecture::Csky, None),
             Arch::Arm64EC => (Architecture::Aarch64, Some(object::SubArchitecture::Arm64EC)),
+            Arch::Tachyum => (Architecture::Tachyum, None),
             Arch::AmdGpu
             | Arch::Nvptx64
             | Arch::SpirV

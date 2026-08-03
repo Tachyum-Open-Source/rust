@@ -94,3 +94,10 @@ debug = 0
 [profile.dev.package]
 # Only use debuginfo=1 to further reduce compile times.
 bootstrap.debug = 1
+
+# Tachyum port: cc-rs upstream does not know the `tachyum` architecture, so
+# bootstrap's compiler detection (cc_detect::get_compiler) errors on the
+# tachyum-unknown-linux-gnu triple. Use an in-tree copy with a one-line arch
+# addition. See src/vendor/cc and Rust-Port-Design.md §10.3.
+[patch.crates-io]
+cc = { path = "../vendor/cc" }

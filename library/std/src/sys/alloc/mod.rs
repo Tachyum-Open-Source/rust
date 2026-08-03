@@ -40,6 +40,7 @@ const MIN_ALIGN: usize = if cfg!(any(
     target_arch = "sparc64",
     target_arch = "riscv64",
     target_arch = "wasm64",
+    target_arch = "tachyum",
 )) {
     16
 } else {

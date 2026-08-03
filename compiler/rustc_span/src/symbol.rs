@@ -1985,6 +1985,7 @@ symbols! {
         sync,
         synthetic,
         t32,
+        tachyum,
         target,
         target_abi,
         target_arch,

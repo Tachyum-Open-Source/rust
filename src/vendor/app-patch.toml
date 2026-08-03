@@ -1,0 +1,11 @@
+# Curated [patch.crates-io] overlay for APPLICATION cargo builds targeting
+# tachyum-unknown-linux-gnu. Rendered into the per-set $CARGO_HOME/config.toml
+# by mk_rust (paths rebased to absolute $srcdir/...). Downstream-only crutch:
+# delete an entry once its tachyum support is upstreamed; delete this whole
+# file when none remain. NOT the std build's patch (that lives in
+# library/Cargo.toml and pins its own libc) — they share the src/vendor/libc
+# source but are wired by different consumers.
+[patch.crates-io]
+libc          = { path = "src/vendor/libc" }
+linux-raw-sys = { path = "src/vendor/linux-raw-sys" }
+rustix        = { path = "src/vendor/rustix" }
